@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entreprise — GestEntreprise</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg:        #0b0f1a;
+            --sidebar:   #0e1420;
+            --panel:     #111827;
+            --card:      #131d2e;
+            --border:    rgba(255,255,255,0.07);
+            --accent:    #4f8ef7;
+            --accent2:   #7c3aed;
+            --green:     #10b981;
+            --orange:    #f59e0b;
+            --red:       #f43f5e;
+            --text:      #e8edf5;
+            --muted:     #6b7a99;
+            --input-bg:  #0f1827;
+            --radius:    14px;
+            --sidebar-w: 260px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            display: flex;
+        }
+
+        /* ───────── SIDEBAR ───────── */
+        .sidebar {
+            width: var(--sidebar-w);
+            min-height: 100vh;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            top: 0; left: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 28px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-icon {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .logo-icon svg { width: 18px; height: 18px; fill: #fff; }
+
+        .logo-name {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 16px;
+            letter-spacing: -.2px;
+            line-height: 1.2;
+        }
+
+        .logo-name span {
+            display: block;
+            font-size: 11px;
+            font-weight: 400;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .sidebar-nav { flex: 1; padding: 20px 16px; overflow-y: auto; }
+
+        .nav-section { margin-bottom: 28px; }
+
+        .nav-label {
+            font-size: 10px; font-weight: 600;
+            letter-spacing: 1.5px; text-transform: uppercase;
+            color: var(--muted); padding: 0 8px; margin-bottom: 8px;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 12px; border-radius: 10px;
+            color: var(--muted); text-decoration: none;
+            font-size: 14px; font-weight: 500;
+            transition: background .15s, color .15s;
+            margin-bottom: 2px;
+        }
+
+        .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .nav-item:hover { background: rgba(255,255,255,.06); color: var(--text); }
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(79,142,247,.18), rgba(124,58,237,.12));
+            color: var(--accent);
+            border: 1px solid rgba(79,142,247,.2);
+        }
+
+        .sidebar-footer { padding: 16px; border-top: 1px solid var(--border); }
+
+        .user-info {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 12px; border-radius: 10px;
+        }
+
+        .user-avatar {
+            width: 34px; height: 34px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .user-details { flex: 1; min-width: 0; }
+        .user-name { font-size: 13px; font-weight: 600; }
+        .user-role { font-size: 11px; color: var(--muted); }
+
+        .btn-icon {
+            width: 34px; height: 34px; background: none; border: none;
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--muted); transition: color .2s; text-decoration: none;
+        }
+
+        .btn-icon:hover { color: var(--red); }
+        .btn-icon svg { width: 17px; height: 17px; }
+
+        /* ───────── MAIN ───────── */
+        .main {
+            margin-left: var(--sidebar-w);
+            flex: 1; display: flex; flex-direction: column; min-height: 100vh;
+        }
+
+        .topbar {
+            height: 68px; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 32px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg); position: sticky; top: 0; z-index: 50;
+        }
+
+        .breadcrumb {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 13px; color: var(--muted);
+        }
+
+        .breadcrumb a { color: var(--muted); text-decoration: none; transition: color .15s; }
+        .breadcrumb a:hover { color: var(--text); }
+        .breadcrumb .sep { opacity: .4; }
+        .breadcrumb .current { color: var(--text); font-weight: 600; }
+
+        .back-btn {
+            display: flex; align-items: center; gap: 7px;
+            color: var(--muted); text-decoration: none; font-size: 14px;
+            padding: 8px 14px; border-radius: 10px;
+            border: 1px solid var(--border); background: var(--card);
+            transition: color .15s, border-color .15s;
+        }
+
+        .back-btn:hover { color: var(--text); border-color: rgba(255,255,255,.15); }
+        .back-btn svg { width: 15px; height: 15px; }
+
+        /* ───────── CONTENT ───────── */
+        .content {
+            padding: 36px 32px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+            animation: fade-up .4s ease both;
+        }
+
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-icon {
+            width: 52px; height: 52px;
+            background: linear-gradient(135deg, rgba(79,142,247,.2), rgba(124,58,237,.15));
+            border: 1px solid rgba(79,142,247,.25);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--accent);
+        }
+
+        .page-icon svg { width: 26px; height: 26px; }
+
+        .page-header h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 24px; font-weight: 800; letter-spacing: -.4px;
+        }
+
+        .page-header p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+        /* Form card */
+        .form-card {
+            width: 100%;
+            max-width: 680px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            animation: fade-up .4s ease .08s both;
+        }
+
+        .form-card-header {
+            padding: 20px 28px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-card-header h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px; font-weight: 700;
+        }
+
+        .form-card-header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+        .form-body { padding: 28px; }
+
+        /* Field groups */
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .field-row.single { grid-template-columns: 1fr; }
+
+        .field-group { display: flex; flex-direction: column; gap: 7px; }
+
+        .field-group label {
+            font-size: 12px; font-weight: 600;
+            letter-spacing: .5px; text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .field-group label .required {
+            color: var(--red); margin-left: 2px;
+        }
+
+        .input-wrap { position: relative; }
+
+        .input-icon {
+            position: absolute; left: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted); pointer-events: none;
+        }
+
+        .input-icon svg { width: 16px; height: 16px; }
+
+        .field-group input,
+        .field-group select,
+        .field-group textarea {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px 12px 40px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--text);
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+            appearance: none;
+        }
+
+        .field-group textarea {
+            padding-top: 12px;
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .field-group input:focus,
+        .field-group select:focus,
+        .field-group textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79,142,247,.12);
+        }
+
+        .field-group input::placeholder,
+        .field-group textarea::placeholder { color: #2d3a55; }
+
+        /* select arrow */
+        .select-wrap { position: relative; }
+        .select-wrap::after {
+            content: '';
+            position: absolute; right: 14px; top: 50%;
+            transform: translateY(-50%);
+            width: 0; height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 5px solid var(--muted);
+            pointer-events: none;
+        }
+
+        /* error styling (Django field errors) */
+        .field-group .errorlist {
+            list-style: none;
+            font-size: 12px; color: var(--red);
+            margin-top: 4px;
+        }
+
+        .field-group input.error,
+        .field-group select.error { border-color: var(--red); }
+
+        /* Divider */
+        .section-divider {
+            display: flex; align-items: center; gap: 12px;
+            margin: 24px 0 20px;
+            color: var(--muted); font-size: 11px;
+            letter-spacing: 1px; text-transform: uppercase; font-weight: 600;
+        }
+
+        .section-divider::before,
+        .section-divider::after {
+            content: ''; flex: 1; height: 1px; background: var(--border);
+        }
+
+        /* Form actions */
+        .form-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 20px 28px;
+            border-top: 1px solid var(--border);
+            background: rgba(255,255,255,.02);
+        }
+
+        .btn-cancel {
+            padding: 11px 22px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px; font-weight: 500;
+            cursor: pointer; text-decoration: none;
+            transition: color .15s, border-color .15s;
+        }
+
+        .btn-cancel:hover { color: var(--text); border-color: rgba(255,255,255,.15); }
+
+        .btn-submit {
+            display: flex; align-items: center; gap: 8px;
+            padding: 11px 24px;
+            border-radius: 10px; border: none;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            font-family: 'Syne', sans-serif;
+            font-size: 14px; font-weight: 700;
+            cursor: pointer;
+            transition: opacity .2s, transform .15s;
+        }
+
+        .btn-submit:hover { opacity: .88; transform: translateY(-1px); }
+        .btn-submit svg { width: 16px; height: 16px; }
+
+        @media (max-width: 900px) {
+            :root { --sidebar-w: 0px; }
+            .sidebar { display: none; }
+            .field-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="logo-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 6a3 3 0 013-3h12a3 3 0 013 3v12a3 3 0 01-3 3H6a3 3 0 01-3-3V6zm5 0v12h8V6H8z"/></svg>
+        </div>
+        <div class="logo-name">
+            GestEntreprise
+            <span>Management Platform</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section">
+            <div class="nav-label">Principal</div>
+
+            <a href="{% url 'dashboard' %}" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
+
+            <a href="{% url 'liste_entreprises' %}" class="nav-item active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M9 21V7l6-4v18M9 11h6M9 15h6"/></svg>
+                Entreprises
+            </a>
+
+            <a href="{% url 'liste_employes' %}" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                Employés
+            </a>
+
+            <a href="{% url 'liste_clients' %}" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                Clients
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">Commercial</div>
+
+            <a href="{% url 'liste_produits' %}" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                Produits
+            </a>
+
+            <a href="{% url 'liste_factures' %}" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+                Factures
+            </a>
+
+            <a href="#" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                Fournisseurs
+            </a>
+
+            <a href="#" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Dépenses
+            </a>
+        </div>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="user-avatar">{{ request.user.username|slice:":2"|upper }}</div>
+            <div class="user-details">
+                <div class="user-name">{{ request.user.username }}</div>
+                <div class="user-role">Administrateur</div>
+            </div>
+            <a href="{% url 'logout' %}" class="btn-icon" title="Déconnexion">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</aside>
+
+<!-- ═══════ MAIN ═══════ -->
+<div class="main">
+
+    <header class="topbar">
+        <nav class="breadcrumb">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <span class="sep">›</span>
+            <a href="{% url 'liste_entreprises' %}">Entreprises</a>
+            <span class="sep">›</span>
+            <span class="current">
+                {% if form.instance.pk %}Modifier{% else %}Ajouter{% endif %}
+            </span>
+        </nav>
+        <a href="{% url 'liste_entreprises' %}" class="back-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+            Retour à la liste
+        </a>
+    </header>
+
+    <div class="content">
+
+        <!-- Page header -->
+        <div class="page-header">
+            <div class="page-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    {% if form.instance.pk %}
+                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    {% else %}
+                        <path d="M3 21h18M9 21V7l6-4v18M9 11h6M9 15h6"/>
+                        <line x1="19" y1="1" x2="19" y2="7"/><line x1="16" y1="4" x2="22" y2="4"/>
+                    {% endif %}
+                </svg>
+            </div>
+            <div>
+                <h1>
+                    {% if form.instance.pk %}
+                        Modifier l'entreprise
+                    {% else %}
+                        Nouvelle entreprise
+                    {% endif %}
+                </h1>
+                <p>
+                    {% if form.instance.pk %}
+                        Modifiez les informations de {{ form.instance.nom }}
+                    {% else %}
+                        Remplissez les informations pour enregistrer une nouvelle entreprise
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Form card -->
+        <div class="form-card">
+
+            <div class="form-card-header">
+                <div>
+                    <h2>Informations de l'entreprise</h2>
+                    <p>Tous les champs marqués d'un <span style="color:var(--red)">*</span> sont obligatoires</p>
+                </div>
+            </div>
+
+            <form method="POST" novalidate>
+                {% csrf_token %}
+
+                <div class="form-body">
+
+                    <!-- Nom + Secteur -->
+                    <div class="field-row">
+                        <div class="field-group">
+                            <label for="{{ form.nom.id_for_label }}">
+                                Nom de l'entreprise <span class="required">*</span>
+                            </label>
+                            <div class="input-wrap">
+                                <span class="input-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <path d="M3 21h18M9 21V7l6-4v18M9 11h6M9 15h6"/>
+                                    </svg>
+                                </span>
+                                <input type="text"
+                                    name="{{ form.nom.html_name }}"
+                                    id="{{ form.nom.id_for_label }}"
+                                    value="{{ form.nom.value|default:'' }}"
+                                    placeholder="Ex : Atlas Tech SARL"
+                                    {% if form.nom.errors %}class="error"{% endif %}>
+                            </div>
+                            {% if form.nom.errors %}<ul class="errorlist">{% for e in form.nom.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                        </div>
+
+                        <div class="field-group">
+                            <label for="{{ form.secteur.id_for_label }}">
+                                Secteur d'activité <span class="required">*</span>
+                            </label>
+                            <div class="input-wrap select-wrap">
+                                <span class="input-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                                    </svg>
+                                </span>
+                                {{ form.secteur }}
+                            </div>
+                            {% if form.secteur.errors %}<ul class="errorlist">{% for e in form.secteur.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="section-divider">Contact</div>
+
+                    <!-- Email + Téléphone -->
+                    <div class="field-row">
+                        <div class="field-group">
+                            <label for="{{ form.email.id_for_label }}">
+                                Adresse e-mail <span class="required">*</span>
+                            </label>
+                            <div class="input-wrap">
+                                <span class="input-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                        <polyline points="22,6 12,13 2,6"/>
+                                    </svg>
+                                </span>
+                                <input type="email"
+                                    name="{{ form.email.html_name }}"
+                                    id="{{ form.email.id_for_label }}"
+                                    value="{{ form.email.value|default:'' }}"
+                                    placeholder="contact@entreprise.ma"
+                                    {% if form.email.errors %}class="error"{% endif %}>
+                            </div>
+                            {% if form.email.errors %}<ul class="errorlist">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                        </div>
+
+                        <div class="field-group">
+                            <label for="{{ form.telephone.id_for_label }}">Téléphone</label>
+                            <div class="input-wrap">
+                                <span class="input-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+                                    </svg>
+                                </span>
+                                <input type="text"
+                                    name="{{ form.telephone.html_name }}"
+                                    id="{{ form.telephone.id_for_label }}"
+                                    value="{{ form.telephone.value|default:'' }}"
+                                    placeholder="+212 6XX XXX XXX"
+                                    {% if form.telephone.errors %}class="error"{% endif %}>
+                            </div>
+                            {% if form.telephone.errors %}<ul class="errorlist">{% for e in form.telephone.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="section-divider">Légal</div>
+
+                    <!-- ICE + Adresse -->
+                    <div class="field-row">
+                        <div class="field-group">
+                            <label for="{{ form.ice.id_for_label }}">Numéro ICE</label>
+                            <div class="input-wrap">
+                                <span class="input-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z"/>
+                                    </svg>
+                                </span>
+                                <input type="text"
+                                    name="{{ form.ice.html_name }}"
+                                    id="{{ form.ice.id_for_label }}"
+                                    value="{{ form.ice.value|default:'' }}"
+                                    placeholder="000000000000000"
+                                    {% if form.ice.errors %}class="error"{% endif %}>
+                            </div>
+                            {% if form.ice.errors %}<ul class="errorlist">{% for e in form.ice.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                        </div>
+
+                        <div class="field-group">
+                            <label for="{{ form.adresse.id_for_label }}">Adresse</label>
+                            <div class="input-wrap">
+                                <span class="input-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+                                    </svg>
+                                </span>
+                                <input type="text"
+                                    name="{{ form.adresse.html_name }}"
+                                    id="{{ form.adresse.id_for_label }}"
+                                    value="{{ form.adresse.value|default:'' }}"
+                                    placeholder="Ex : 12 Rue Hassan II, Casablanca"
+                                    {% if form.adresse.errors %}class="error"{% endif %}>
+                            </div>
+                            {% if form.adresse.errors %}<ul class="errorlist">{% for e in form.adresse.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                        </div>
+                    </div>
+
+                </div><!-- /form-body -->
+
+                <div class="form-actions">
+                    <a href="{% url 'liste_entreprises' %}" class="btn-cancel">Annuler</a>
+                    <button type="submit" class="btn-submit">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                        {% if form.instance.pk %}Enregistrer les modifications{% else %}Créer l'entreprise{% endif %}
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

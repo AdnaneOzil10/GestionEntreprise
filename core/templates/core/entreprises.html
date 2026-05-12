@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entreprises — GestEntreprise</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg:        #0b0f1a;
+            --sidebar:   #0e1420;
+            --panel:     #111827;
+            --card:      #131d2e;
+            --border:    rgba(255,255,255,0.07);
+            --accent:    #4f8ef7;
+            --accent2:   #7c3aed;
+            --green:     #10b981;
+            --orange:    #f59e0b;
+            --red:       #f43f5e;
+            --text:      #e8edf5;
+            --muted:     #6b7a99;
+            --radius:    14px;
+            --sidebar-w: 260px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            display: flex;
+        }
+
+        /* ───────────── SIDEBAR ───────────── */
+        .sidebar {
+            width: var(--sidebar-w);
+            min-height: 100vh;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            top: 0; left: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 28px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-icon {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .logo-icon svg { width: 18px; height: 18px; fill: #fff; }
+
+        .logo-name {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 16px;
+            letter-spacing: -.2px;
+            line-height: 1.2;
+        }
+
+        .logo-name span {
+            display: block;
+            font-size: 11px;
+            font-weight: 400;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 16px;
+            overflow-y: auto;
+        }
+
+        .nav-section { margin-bottom: 28px; }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 0 8px;
+            margin-bottom: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 12px;
+            border-radius: 10px;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background .15s, color .15s;
+            margin-bottom: 2px;
+        }
+
+        .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+        .nav-item:hover { background: rgba(255,255,255,.06); color: var(--text); }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(79,142,247,.18), rgba(124,58,237,.12));
+            color: var(--accent);
+            border: 1px solid rgba(79,142,247,.2);
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: rgba(79,142,247,.2);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 20px;
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+        }
+
+        .user-avatar {
+            width: 34px; height: 34px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .user-details { flex: 1; min-width: 0; }
+        .user-name { font-size: 13px; font-weight: 600; }
+        .user-role { font-size: 11px; color: var(--muted); }
+
+        .btn-icon {
+            width: 34px; height: 34px;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            color: var(--muted);
+            transition: color .2s;
+            text-decoration: none;
+        }
+
+        .btn-icon:hover { color: var(--red); }
+        .btn-icon svg { width: 17px; height: 17px; }
+
+        /* ───────────── MAIN ───────────── */
+        .main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 12px; }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .breadcrumb a { color: var(--muted); text-decoration: none; transition: color .15s; }
+        .breadcrumb a:hover { color: var(--text); }
+        .breadcrumb .sep { opacity: .4; }
+        .breadcrumb .current { color: var(--text); font-weight: 600; }
+
+        .btn-primary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            transition: opacity .2s, transform .15s;
+        }
+
+        .btn-primary:hover { opacity: .88; transform: translateY(-1px); }
+        .btn-primary svg { width: 16px; height: 16px; }
+
+        /* ───────────── CONTENT ───────────── */
+        .content { padding: 32px; flex: 1; }
+
+        /* Stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+            animation: fade-up .4s ease both;
+        }
+
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .stat-mini {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .stat-mini-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-mini-icon svg { width: 20px; height: 20px; }
+        .stat-mini-icon.blue   { background: rgba(79,142,247,.15);  color: var(--accent); }
+        .stat-mini-icon.green  { background: rgba(16,185,129,.15);  color: var(--green); }
+        .stat-mini-icon.orange { background: rgba(245,158,11,.15);  color: var(--orange); }
+
+        .stat-mini-val {
+            font-family: 'Syne', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-mini-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+        /* Search bar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            animation: fade-up .4s ease .1s both;
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            max-width: 360px;
+        }
+
+        .search-wrap svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px; height: 16px;
+            color: var(--muted);
+            pointer-events: none;
+        }
+
+        .search-wrap input {
+            width: 100%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 16px 11px 40px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--text);
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        .search-wrap input::placeholder { color: var(--muted); }
+        .search-wrap input:focus { border-color: var(--accent); }
+
+        .filter-btn {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 16px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: color .2s, border-color .2s;
+        }
+
+        .filter-btn:hover { color: var(--text); border-color: rgba(255,255,255,.15); }
+        .filter-btn svg { width: 15px; height: 15px; }
+
+        /* Table */
+        .table-wrap {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            animation: fade-up .4s ease .15s both;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: rgba(255,255,255,.03);
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            padding: 14px 18px;
+            text-align: left;
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        th:first-child { padding-left: 24px; }
+        th:last-child  { padding-right: 24px; text-align: right; }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background .12s;
+        }
+
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: rgba(255,255,255,.03); }
+
+        td {
+            padding: 16px 18px;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        td:first-child { padding-left: 24px; }
+        td:last-child  { padding-right: 24px; text-align: right; }
+
+        /* Company name cell */
+        .company-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .company-avatar {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            flex-shrink: 0;
+            opacity: .85;
+        }
+
+        .company-name { font-weight: 600; font-size: 14px; }
+        .company-ice  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+        /* Sector badge */
+        .sector-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(79,142,247,.12);
+            color: var(--accent);
+            border: 1px solid rgba(79,142,247,.2);
+        }
+
+        /* Contact */
+        .contact-cell { display: flex; flex-direction: column; gap: 2px; }
+        .contact-email { font-size: 13px; }
+        .contact-phone { font-size: 12px; color: var(--muted); }
+
+        /* Action buttons */
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .act-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: opacity .2s, transform .12s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .act-btn:hover { opacity: .82; transform: translateY(-1px); }
+        .act-btn svg { width: 14px; height: 14px; }
+
+        .act-btn.edit {
+            background: rgba(245,158,11,.15);
+            color: var(--orange);
+            border: 1px solid rgba(245,158,11,.25);
+        }
+
+        .act-btn.delete {
+            background: rgba(244,63,94,.12);
+            color: var(--red);
+            border: 1px solid rgba(244,63,94,.22);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            width: 56px; height: 56px;
+            background: rgba(255,255,255,.05);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px;
+            color: var(--muted);
+        }
+
+        .empty-icon svg { width: 28px; height: 28px; }
+        .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 16px; margin-bottom: 6px; }
+        .empty-state p  { font-size: 13px; color: var(--muted); }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .pagination-info { font-size: 13px; color: var(--muted); }
+
+        .pagination-btns { display: flex; gap: 6px; }
+
+        .pg-btn {
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            cursor: pointer;
+            transition: background .15s, color .15s;
+            text-decoration: none;
+        }
+
+        .pg-btn:hover, .pg-btn.active {
+            background: rgba(79,142,247,.15);
+            color: var(--accent);
+            border-color: rgba(79,142,247,.3);
+        }
+
+        @media (max-width: 900px) {
+            :root { --sidebar-w: 0px; }
+            .sidebar { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="logo-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 6a3 3 0 013-3h12a3 3 0 013 3v12a3 3 0 01-3 3H6a3 3 0 01-3-3V6zm5 0v12h8V6H8z"/></svg>
+        </div>
+        <div class="logo-name">
+            GestEntreprise
+            <span>Management Platform</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section">
+            <div class="nav-label">Principal</div>
+
+            <a href="{% url 'dashboard' %}" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
+
+            <a href="{% url 'liste_entreprises' %}" class="nav-item active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M9 21V7l6-4v18M9 11h6M9 15h6"/></svg>
+                Entreprises
+            </a>
+
+            <a href="{% url 'liste_employes' %}" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                Employés
+            </a>
+
+            <a href="{% url 'liste_clients' %}" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                Clients
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">Commercial</div>
+
+            <a href="{% url 'liste_produits' %}" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                Produits
+            </a>
+
+            <a href="{% url 'liste_factures' %}" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+                Factures
+            </a>
+
+            <a href="#" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                Fournisseurs
+            </a>
+
+            <a href="#" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Dépenses
+            </a>
+        </div>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="user-avatar">{{ request.user.username|slice:":2"|upper }}</div>
+            <div class="user-details">
+                <div class="user-name">{{ request.user.username }}</div>
+                <div class="user-role">Administrateur</div>
+            </div>
+            <a href="{% url 'logout' %}" class="btn-icon" title="Déconnexion">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</aside>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<div class="main">
+
+    <header class="topbar">
+        <div class="topbar-left">
+            <nav class="breadcrumb">
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <span class="sep">›</span>
+                <span class="current">Entreprises</span>
+            </nav>
+        </div>
+        <a href="{% url 'ajouter_entreprise' %}" class="btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Ajouter une entreprise
+        </a>
+    </header>
+
+    <div class="content">
+
+        <!-- Mini stats -->
+        <div class="stats-row">
+            <div class="stat-mini">
+                <div class="stat-mini-icon blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M3 21h18M9 21V7l6-4v18M9 11h6M9 15h6"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="stat-mini-val">{{ entreprises|length }}</div>
+                    <div class="stat-mini-lbl">Total entreprises</div>
+                </div>
+            </div>
+            <div class="stat-mini">
+                <div class="stat-mini-icon green">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="stat-mini-val">{{ entreprises|length }}</div>
+                    <div class="stat-mini-lbl">Actives</div>
+                </div>
+            </div>
+            <div class="stat-mini">
+                <div class="stat-mini-icon orange">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="stat-mini-val">0</div>
+                    <div class="stat-mini-lbl">En attente</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="text" id="search-input" placeholder="Rechercher une entreprise…">
+            </div>
+            <button class="filter-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/>
+                </svg>
+                Filtrer
+            </button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+            <table id="entreprises-table">
+                <thead>
+                    <tr>
+                        <th>Entreprise</th>
+                        <th>Contact</th>
+                        <th>Secteur</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entreprise in entreprises %}
+                    <tr>
+                        <td>
+                            <div class="company-cell">
+                                <div class="company-avatar">{{ entreprise.nom|slice:":2"|upper }}</div>
+                                <div>
+                                    <div class="company-name">{{ entreprise.nom }}</div>
+                                    <div class="company-ice">ICE : {{ entreprise.ice }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="contact-cell">
+                                <span class="contact-email">{{ entreprise.email }}</span>
+                                <span class="contact-phone">{{ entreprise.telephone }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="sector-badge">{{ entreprise.secteur }}</span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <a href="{% url 'modifier_entreprise' entreprise.id %}" class="act-btn edit">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                    </svg>
+                                    Modifier
+                                </a>
+                                <a href="{% url 'supprimer_entreprise' entreprise.id %}"
+                                   class="act-btn delete"
+                                   onclick="return confirmDelete(event, this, '{{ entreprise.nom }}')">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <polyline points="3 6 5 6 21 6"/>
+                                        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                                        <path d="M10 11v6M14 11v6"/>
+                                        <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
+                                    </svg>
+                                    Supprimer
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <div class="empty-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                                        <path d="M3 21h18M9 21V7l6-4v18M9 11h6M9 15h6"/>
+                                    </svg>
+                                </div>
+                                <h3>Aucune entreprise trouvée</h3>
+                                <p>Cliquez sur « Ajouter une entreprise » pour commencer.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if entreprises %}
+            <div class="pagination">
+                <span class="pagination-info">{{ entreprises|length }} entreprise{{ entreprises|length|pluralize }} au total</span>
+                <div class="pagination-btns">
+                    <a href="#" class="pg-btn">‹ Précédent</a>
+                    <a href="#" class="pg-btn active">1</a>
+                    <a href="#" class="pg-btn">Suivant ›</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div id="confirm-modal" style="
+    display:none; position:fixed; inset:0; z-index:999;
+    background:rgba(0,0,0,.6); backdrop-filter:blur(4px);
+    align-items:center; justify-content:center;">
+    <div style="
+        background:var(--panel); border:1px solid var(--border);
+        border-radius:var(--radius); padding:32px; max-width:380px; width:90%;
+        animation:fade-up .25s ease both;">
+        <div style="width:48px;height:48px;background:rgba(244,63,94,.12);border-radius:12px;
+                    display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:var(--red);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+            </svg>
+        </div>
+        <h3 style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:8px;">Confirmer la suppression</h3>
+        <p id="confirm-text" style="font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.6;"></p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button onclick="closeModal()" style="
+                padding:10px 20px;border-radius:10px;border:1px solid var(--border);
+                background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif;
+                font-size:14px;cursor:pointer;">
+                Annuler
+            </button>
+            <a id="confirm-link" href="#" style="
+                padding:10px 20px;border-radius:10px;border:none;
+                background:var(--red);color:#fff;font-family:'Syne',sans-serif;
+                font-size:14px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;">
+                Supprimer
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Live search
+    document.getElementById('search-input').addEventListener('input', function () {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll('#entreprises-table tbody tr').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    });
+
+    // Custom delete modal
+    function confirmDelete(e, el, name) {
+        e.preventDefault();
+        document.getElementById('confirm-text').textContent =
+            `Êtes-vous sûr de vouloir supprimer « ${name} » ? Cette action est irréversible.`;
+        document.getElementById('confirm-link').href = el.href;
+        document.getElementById('confirm-modal').style.display = 'flex';
+        return false;
+    }
+
+    function closeModal() {
+        document.getElementById('confirm-modal').style.display = 'none';
+    }
+
+    document.getElementById('confirm-modal').addEventListener('click', function (e) {
+        if (e.target === this) closeModal();
+    });
+</script>
+
+</body>
+</html>

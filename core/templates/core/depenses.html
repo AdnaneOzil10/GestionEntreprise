@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dépenses – GestEntreprise</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:        #0d1117;
+            --sidebar:   #111827;
+            --card:      #1a2233;
+            --card2:     #1e2a3a;
+            --border:    #2a3a50;
+            --text:      #e2e8f0;
+            --muted:     #94a3b8;
+            --accent:    #3b82f6;
+            --accent2:   #6366f1;
+            --green:     #22c55e;
+            --amber:     #f59e0b;
+            --red:       #ef4444;
+            --rose:      #f43f5e;
+            --rose2:     #e11d48;
+            --sidebar-w: 260px;
+        }
+
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed; top: 0; left: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--sidebar);
+            display: flex; flex-direction: column;
+            border-right: 1px solid var(--border); z-index: 100;
+            overflow-y: auto;
+        }
+        .sidebar-brand {
+            display: flex; align-items: center; gap: 12px;
+            padding: 22px 20px 20px; border-bottom: 1px solid var(--border);
+        }
+        .brand-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 18px; color: white; flex-shrink: 0;
+        }
+        .brand-text h2 { font-size: 15px; font-weight: 700; color: white; letter-spacing: -.3px; }
+        .brand-text p  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+        .sidebar-nav { padding: 18px 12px; flex: 1; }
+        .nav-label {
+            font-size: 10px; font-weight: 600; color: var(--muted);
+            letter-spacing: 1.2px; text-transform: uppercase;
+            padding: 0 8px; margin: 14px 0 6px;
+        }
+        .nav-label:first-child { margin-top: 0; }
+        .nav-link {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px; border-radius: 8px;
+            color: var(--muted); text-decoration: none;
+            font-size: 14px; font-weight: 500;
+            transition: all .18s; margin-bottom: 2px;
+        }
+        .nav-link i { width: 16px; text-align: center; font-size: 14px; }
+        .nav-link:hover { background: rgba(255,255,255,.06); color: var(--text); }
+        .nav-link.active { background: rgba(244,63,94,.18); color: var(--rose); }
+
+        .sidebar-footer {
+            padding: 16px 20px; border-top: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .avatar {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 700; color: white;
+        }
+        .user-name  { font-size: 13px; font-weight: 600; }
+        .user-role  { font-size: 11px; color: var(--muted); }
+        .logout-btn { color: var(--muted); font-size: 16px; text-decoration: none; transition: color .15s; }
+        .logout-btn:hover { color: var(--red); }
+
+        /* MAIN */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+        .topbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 18px 32px; border-bottom: 1px solid var(--border);
+        }
+        .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+        .breadcrumb a { color: var(--muted); text-decoration: none; }
+        .breadcrumb a:hover { color: var(--text); }
+        .breadcrumb span { color: var(--muted); }
+        .breadcrumb strong { color: var(--text); font-weight: 600; }
+
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: linear-gradient(135deg, var(--rose), var(--rose2));
+            color: white; font-size: 14px; font-weight: 600;
+            padding: 10px 20px; border-radius: 10px;
+            text-decoration: none; border: none; cursor: pointer;
+            transition: opacity .18s, transform .15s;
+        }
+        .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+
+        .page-body { padding: 28px 32px; }
+
+        /* STATS */
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+        .stat-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 18px 20px;
+            display: flex; align-items: center; gap: 14px;
+        }
+        .stat-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; flex-shrink: 0;
+        }
+        .stat-icon.rose   { background: rgba(244,63,94,.15);  color: var(--rose); }
+        .stat-icon.amber  { background: rgba(245,158,11,.15); color: var(--amber); }
+        .stat-icon.green  { background: rgba(34,197,94,.15);  color: var(--green); }
+        .stat-icon.blue   { background: rgba(59,130,246,.15); color: var(--accent); }
+        .stat-num   { font-size: 22px; font-weight: 700; line-height: 1; }
+        .stat-label { font-size: 12px; color: var(--muted); margin-top: 3px; }
+        .stat-sub   { font-size: 11px; color: var(--rose); margin-top: 4px; font-weight: 600; }
+
+        /* TOOLBAR */
+        .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .search-wrap { position: relative; flex: 1; max-width: 340px; }
+        .search-wrap i {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            color: var(--muted); font-size: 14px;
+        }
+        .search-wrap input {
+            width: 100%; background: var(--card);
+            border: 1px solid var(--border); border-radius: 10px;
+            color: var(--text); font-size: 14px; font-family: inherit;
+            padding: 10px 14px 10px 38px; outline: none;
+            transition: border-color .18s;
+        }
+        .search-wrap input::placeholder { color: var(--muted); }
+        .search-wrap input:focus { border-color: var(--rose); }
+
+        .select-filter {
+            background: var(--card); border: 1px solid var(--border);
+            color: var(--text); font-size: 14px; font-family: inherit;
+            padding: 10px 36px 10px 14px; border-radius: 10px;
+            outline: none; cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 12px center;
+            -webkit-appearance: none; transition: border-color .18s;
+        }
+        .select-filter option { background: #1a2233; }
+        .select-filter:focus { border-color: var(--rose); }
+
+        .btn-filter {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--card); border: 1px solid var(--border);
+            color: var(--text); font-size: 14px; font-weight: 500;
+            padding: 10px 16px; border-radius: 10px; cursor: pointer;
+            text-decoration: none; transition: border-color .18s;
+        }
+        .btn-filter:hover { border-color: var(--rose); }
+
+        /* TABLE */
+        .table-wrap {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 16px; overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        thead th {
+            background: rgba(255,255,255,.03);
+            color: var(--muted); font-size: 11px; font-weight: 600;
+            letter-spacing: 1px; text-transform: uppercase;
+            padding: 14px 18px; text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        tbody tr { transition: background .15s; }
+        tbody tr:hover { background: rgba(255,255,255,.025); }
+        tbody tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+        td { padding: 14px 18px; font-size: 14px; vertical-align: middle; }
+
+        /* Category icon chip */
+        .cat-cell { display: flex; align-items: center; gap: 10px; }
+        .cat-icon {
+            width: 38px; height: 38px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; flex-shrink: 0;
+        }
+        .cat-name  { font-weight: 600; font-size: 14px; }
+        .cat-label { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+        /* category color classes */
+        .ci-loyer     { background: rgba(244,63,94,.15);  color: #fb7185; }
+        .ci-salaire   { background: rgba(59,130,246,.15); color: #60a5fa; }
+        .ci-materiel  { background: rgba(245,158,11,.15); color: #fbbf24; }
+        .ci-service   { background: rgba(139,92,246,.15); color: #a78bfa; }
+        .ci-transport { background: rgba(6,182,212,.15);  color: #22d3ee; }
+        .ci-autre     { background: rgba(148,163,184,.12);color: var(--muted); }
+
+        .badge {
+            display: inline-flex; align-items: center;
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 12px; font-weight: 600;
+        }
+        .badge-rose   { background: rgba(244,63,94,.12);  color: #fb7185; }
+        .badge-blue   { background: rgba(59,130,246,.12); color: #60a5fa; }
+        .badge-amber  { background: rgba(245,158,11,.12); color: #fbbf24; }
+        .badge-violet { background: rgba(139,92,246,.12); color: #a78bfa; }
+        .badge-cyan   { background: rgba(6,182,212,.12);  color: #22d3ee; }
+        .badge-muted  { background: rgba(148,163,184,.1); color: var(--muted); }
+
+        .statut-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 5px 12px; border-radius: 20px;
+            font-size: 12px; font-weight: 600;
+        }
+        .statut-badge::before {
+            content: ''; width: 6px; height: 6px; border-radius: 50%;
+            background: currentColor; flex-shrink: 0;
+        }
+        .statut-payee    { background: rgba(34,197,94,.12);  color: #4ade80; }
+        .statut-en_cours { background: rgba(245,158,11,.12); color: #fbbf24; }
+        .statut-rejetee  { background: rgba(239,68,68,.12);  color: #f87171; }
+
+        .montant-cell { font-size: 15px; font-weight: 700; color: #fb7185; }
+
+        .date-cell { color: var(--muted); font-size: 13px; }
+        .desc-cell {
+            max-width: 180px; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis;
+            color: var(--muted); font-size: 13px;
+        }
+
+        .actions { display: flex; gap: 8px; }
+        .btn-edit, .btn-del {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 13px; border-radius: 8px;
+            font-size: 13px; font-weight: 600;
+            text-decoration: none; border: none; cursor: pointer;
+            transition: opacity .15s, transform .15s;
+        }
+        .btn-edit { background: rgba(245,158,11,.15); color: #f59e0b; }
+        .btn-del  { background: rgba(239,68,68,.15);  color: var(--red); }
+        .btn-edit:hover, .btn-del:hover { opacity: .8; transform: translateY(-1px); }
+
+        .table-footer {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 18px; border-top: 1px solid var(--border);
+            font-size: 13px; color: var(--muted);
+        }
+        .pagination { display: flex; align-items: center; gap: 6px; }
+        .page-btn {
+            padding: 6px 12px; border-radius: 7px;
+            background: var(--card2); border: 1px solid var(--border);
+            color: var(--muted); font-size: 13px; cursor: pointer;
+            text-decoration: none; transition: all .15s;
+        }
+        .page-btn.active { background: var(--rose); border-color: var(--rose); color: white; }
+        .page-btn:hover:not(.active) { border-color: var(--rose); color: var(--text); }
+
+        .empty-state { text-align: center; padding: 52px 20px; color: var(--muted); }
+        .empty-state i { font-size: 36px; margin-bottom: 12px; opacity: .4; display: block; }
+        .empty-state p { font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">G</div>
+        <div class="brand-text">
+            <h2>GestEntreprise</h2>
+            <p>Management Platform</p>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-label">Principal</div>
+        <a href="{% url 'dashboard' %}" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="{% url 'liste_entreprises' %}" class="nav-link"><i class="fas fa-building"></i> Entreprises</a>
+        <a href="{% url 'liste_employes' %}" class="nav-link"><i class="fas fa-users"></i> Employés</a>
+        <a href="{% url 'liste_clients' %}" class="nav-link"><i class="fas fa-user-friends"></i> Clients</a>
+        <div class="nav-label">Commercial</div>
+        <a href="{% url 'liste_produits' %}" class="nav-link"><i class="fas fa-box"></i> Produits</a>
+        <a href="{% url 'liste_factures' %}" class="nav-link"><i class="fas fa-file-invoice"></i> Factures</a>
+        <a href="{% url 'liste_fournisseurs' %}" class="nav-link"><i class="fas fa-layer-group"></i> Fournisseurs</a>
+        <a href="{% url 'liste_depenses' %}" class="nav-link active"><i class="fas fa-wallet"></i> Dépenses</a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="avatar">AD</div>
+            <div>
+                <div class="user-name">Adnane</div>
+                <div class="user-role">Administrateur</div>
+            </div>
+        </div>
+        <a href="{% url 'logout' %}" class="logout-btn"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <nav class="breadcrumb">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <span>›</span>
+            <strong>Dépenses</strong>
+        </nav>
+        <a href="{% url 'ajouter_depense' %}" class="btn-primary">
+            <i class="fas fa-plus"></i> Ajouter une dépense
+        </a>
+    </div>
+
+    <div class="page-body">
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon rose"><i class="fas fa-wallet"></i></div>
+                <div>
+                    <div class="stat-num">{{ depenses|length }}</div>
+                    <div class="stat-label">Total dépenses</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon amber"><i class="fas fa-coins"></i></div>
+                <div>
+                    <div class="stat-num">0 MAD</div>
+                    <div class="stat-label">Ce mois-ci</div>
+                    <div class="stat-sub">↑ vs mois dernier</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                <div>
+                    <div class="stat-num">0</div>
+                    <div class="stat-label">Validées</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-clock"></i></div>
+                <div>
+                    <div class="stat-num">0</div>
+                    <div class="stat-label">En cours</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="search-wrap">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Rechercher une dépense…">
+            </div>
+            <select class="select-filter">
+                <option value="">Toutes catégories</option>
+                <option value="loyer">Loyer</option>
+                <option value="salaire">Salaire</option>
+                <option value="materiel">Matériel</option>
+                <option value="service">Service</option>
+                <option value="transport">Transport</option>
+                <option value="autre">Autre</option>
+            </select>
+            <select class="select-filter">
+                <option value="">Tous statuts</option>
+                <option value="payee">Payée</option>
+                <option value="en_cours">En cours</option>
+                <option value="rejetee">Rejetée</option>
+            </select>
+            <a href="#" class="btn-filter">
+                <i class="fas fa-sliders-h"></i> Filtrer
+            </a>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Catégorie</th>
+                        <th>Description</th>
+                        <th>Montant</th>
+                        <th>Date</th>
+                        <th>Statut</th>
+                        <th>Entreprise</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for depense in depenses %}
+                    <tr>
+                        <td>
+                            <div class="cat-cell">
+                                <div class="cat-icon
+                                    {% if depense.categorie == 'loyer' %}ci-loyer
+                                    {% elif depense.categorie == 'salaire' %}ci-salaire
+                                    {% elif depense.categorie == 'materiel' %}ci-materiel
+                                    {% elif depense.categorie == 'service' %}ci-service
+                                    {% elif depense.categorie == 'transport' %}ci-transport
+                                    {% else %}ci-autre{% endif %}">
+                                    <i class="fas
+                                        {% if depense.categorie == 'loyer' %}fa-home
+                                        {% elif depense.categorie == 'salaire' %}fa-user-tie
+                                        {% elif depense.categorie == 'materiel' %}fa-tools
+                                        {% elif depense.categorie == 'service' %}fa-concierge-bell
+                                        {% elif depense.categorie == 'transport' %}fa-truck
+                                        {% else %}fa-receipt{% endif %}">
+                                    </i>
+                                </div>
+                                <div>
+                                    <div class="cat-name">{{ depense.categorie|capfirst }}</div>
+                                    <div class="cat-label">Réf #{{ depense.id }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><div class="desc-cell">{{ depense.description }}</div></td>
+                        <td><span class="montant-cell">{{ depense.montant }} MAD</span></td>
+                        <td><span class="date-cell"><i class="fas fa-calendar-alt" style="margin-right:5px"></i>{{ depense.date_depense }}</span></td>
+                        <td>
+                            {% if depense.statut == 'payee' or depense.statut == 'payée' %}
+                                <span class="statut-badge statut-payee">Payée</span>
+                            {% elif depense.statut == 'en_cours' %}
+                                <span class="statut-badge statut-en_cours">En cours</span>
+                            {% else %}
+                                <span class="statut-badge statut-rejetee">{{ depense.statut }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge badge-rose">{{ depense.entreprise }}</span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <a href="{% url 'modifier_depense' depense.id %}" class="btn-edit">
+                                    <i class="fas fa-pen"></i> Modifier
+                                </a>
+                                <a href="{% url 'supprimer_depense' depense.id %}"
+                                   class="btn-del"
+                                   onclick="return confirm('Supprimer cette dépense ?')">
+                                    <i class="fas fa-trash"></i> Supprimer
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <i class="fas fa-wallet"></i>
+                                <p>Aucune dépense enregistrée.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="table-footer">
+                <span>{{ depenses|length }} dépense{% if depenses|length != 1 %}s{% endif %} au total</span>
+                <div class="pagination">
+                    <a href="#" class="page-btn">‹ Précédent</a>
+                    <a href="#" class="page-btn active">1</a>
+                    <a href="#" class="page-btn">Suivant ›</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+</body>
+</html>
